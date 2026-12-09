@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>INVENTARIO</title>
 
 <style>
@@ -1160,7 +1158,7 @@ $("btnConfirmar").addEventListener(
     registrarVenta
 );
 
-// REPORTES
+// REPORTES CON NOMBRE DEL VENDEDOR
 
 async function cargarReportes() {
 
@@ -1168,12 +1166,25 @@ async function cargarReportes() {
 
         await cargarProductos();
 
+        // Obtener nombres reales de los vendedores
+        const perfiles = await consulta(
+            "/rest/v1/perfiles?select=id,nombre"
+        );
+
+        const nombresVendedores = {};
+
+        perfiles.forEach(p => {
+            nombresVendedores[p.id] = p.nombre;
+        });
+
+        // Obtener ventas
         const ventas = await consulta(
             "/rest/v1/ventas" +
             "?select=id,fecha,vendedor_id,total" +
             "&order=fecha.desc&limit=1000"
         );
 
+        // Obtener detalles de ventas
         const detalles = await consulta(
             "/rest/v1/detalle_ventas" +
             "?select=venta_id,producto_id,cantidad" +
@@ -1238,10 +1249,14 @@ async function cargarReportes() {
                 })
                 .join(", ");
 
+            const nombreVendedor =
+                nombresVendedores[v.vendedor_id] ||
+                "Vendedor";
+
             [
                 new Date(v.fecha)
                     .toLocaleString("es-MX"),
-                v.vendedor_id,
+                nombreVendedor,
                 prendas,
                 dinero(v.total)
             ].forEach(valor => {

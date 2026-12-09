@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INVENTARIO</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    color: #222;
+}
+
+header {
+    background: #17365d;
+    color: white;
+    padding: 20px;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+button {
+    background: #1769aa;
+    color: white;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 4px;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+input, select {
+    padding: 12px;
+    width: 100%;
+    margin: 6px 0 12px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 17px;
+}
+
+label {
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #e9eef5;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.hidden {
+    display: none;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(160px, 1fr)
+    );
+    gap: 12px;
+}
+
+.card {
+    background: #edf3fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.card strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 10px;
+}
+
+#mensaje {
+    font-weight: bold;
+    padding: 8px;
+    min-height: 30px;
+}
+
+@media(max-width: 600px) {
+    section {
+        padding: 12px;
+    }
+
+    button {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>INVENTARIO</header>
+
+<main>
+
+<div id="mensaje"></div>
+
+<section id="login">
+
+<h2>Iniciar sesión</h2>
+
+<form id="formLogin">
+
+<label>Correo electrónico</label>
+<input type="email" id="correo" required>
+
+<label>Contraseña</label>
+<input type="password" id="password" required>
+
+<button type="submit">Ingresar</button>
+
+</form>
+
+</section>
+
+<div id="sistema" class="hidden">
+
+<section>
+
+<span id="usuarioActual"></span>
+
+<button type="button" onclick="cerrarSesion()">
+Cerrar sesión
+</button>
+
+</section>
+
+<nav>
+
+<button onclick="mostrar('inventario')">
+Inventario
+</button>
+
+<button onclick="mostrar('ventas')">
+Ventas
+</button>
+
+<button onclick="mostrar('reportes')">
+Reportes
+</button>
+
+</nav>
+
+<section id="inventario">
+
+<h2>Inventario</h2>
+
+<form id="formProducto">
+
+<div class="grid">
+
+<div>
+<label>Tipo de prenda</label>
+<input id="tipo" required>
+</div>
+
+<div>
+<label>Talla</label>
+<input id="talla" required>
+</div>
+
+<div>
+<label>Precio de venta</label>
+<input
+    id="precio"
+    type="number"
+    min="0.01"
+    step="0.01"
+    required>
+</div>
+
+<div>
+<label>Existencias</label>
+<input
+    id="existencias"
+    type="number"
+    min="0"
+    step="1"
+    required>
+</div>
+
+</div>
+
+<button type="submit">Agregar prenda</button>
+
+</form>
+
+<button onclick="cargarProductos()">
+Actualizar inventario
+</button>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Talla</th>
+<th>Precio</th>
+<th>Existencias</th>
+<th>Acción</th>
+</tr>
+</thead>
+
+<tbody id="tablaProductos"></tbody>
+
+</table>
+
+</div>
+
+</section>
+
+<section id="ventas" class="hidden">
+
+<h2>Nueva venta</h2>
+
+<form id="formCarrito">
+
+<label>Seleccionar prenda</label>
+
+<select id="productoVenta" required></select>
+
+<label>Cantidad</label>
+
+<input
+    id="cantidadVenta"
+    type="number"
+    min="1"
+    step="1"
+    value="1"
+    required>
+
+<button type="submit">
+Agregar a venta
+</button>
+
+</form>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Prenda</th>
+<th>Cantidad</th>
+<th>Subtotal</th>
+<th>Acción</th>
+</tr>
+</thead>
+
+<tbody id="tablaCarrito"></tbody>
+
+</table>
+
+</div>
+
+<h2>Total: <span id="totalVenta">$0.00</span></h2>
+
+<button id="btnConfirmar" onclick="registrarVenta()">
+Confirmar venta
+</button>
+
+</section>
+
+<section id="reportes" class="hidden">
+
+<h2>Reportes del día</h2>
+
+<div class="grid">
+
+<div class="card">
+Ingresos
+<strong id="ingresos">$0.00</strong>
+</div>
+
+<div class="card">
+Ventas
+<strong id="numeroVentas">0</strong>
+</div>
+
+<div class="card">
+Prendas vendidas
+<strong id="prendasVendidas">0</strong>
+</div>
+
+<div class="card">
+Existencias
+<strong id="stockTotal">0</strong>
+</div>
+
+</div>
+
+<button onclick="cargarReportes()">
+Actualizar reportes
+</button>
+
+<h2>Historial</h2>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Vendedor</th>
+<th>Prendas</th>
+<th>Total</th>
+</tr>
+</thead>
+
+<tbody id="tablaReportes"></tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</div>
+
+</main>
+
+<script>
+
+const SUPABASE_URL =
+"https://zuzbclkgcfytnixrloxz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_sm_iv25-bc9-qEcY71tNtg_gJdw9bwl";
+
+let accessToken = null;
+let refreshToken = null;
+let usuario = null;
+let rol = null;
+let productos = [];
+let carrito = [];
+
+const $ = id => document.getElementById(id);
+
+function mensaje(texto) {
+    $("mensaje").textContent = texto;
+}
+
+function dinero(valor) {
+    return new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: "MXN"
+    }).format(Number(valor) || 0);
+}
+
+async function api(ruta, metodo = "GET", datos = null) {
+
+    const headers = {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json"
+    };
+
+    if (accessToken) {
+        headers.Authorization = "Bearer " + accessToken;
+    }
+
+    const opciones = {
+        method: metodo,
+        headers
+    };
+
+    if (datos !== null) {
+        opciones.body = JSON.stringify(datos);
+    }
+
+    const respuesta = await fetch(
+        SUPABASE_URL + ruta,
+        opciones
+    );
+
+    const texto = await respuesta.text();
+
+    let resultado = null;
+
+    if (texto) {
+        try {
+            resultado = JSON.parse(texto);
+        } catch {
+            resultado = texto;
+        }
+    }
+
+    if (!respuesta.ok) {
+        throw new Error(
+            resultado?.message ||
+            resultado?.error_description ||
+            resultado?.error ||
+            "Error HTTP " + respuesta.status
+        );
+    }
+
+    return resultado;
+}
+
+function guardarSesion(datos) {
+
+    accessToken = datos.access_token;
+    refreshToken = datos.refresh_token;
+    usuario = datos.user;
+
+    sessionStorage.setItem(
+        "puesto_sesion",
+        JSON.stringify({
+            accessToken,
+            refreshToken,
+            usuario
+        })
+    );
+}
+
+async function renovarSesion() {
+
+    if (!refreshToken) {
+        throw new Error("Sesión expirada");
+    }
+
+    const datos = await api(
+        "/auth/v1/token?grant_type=refresh_token",
+        "POST",
+        { refresh_token: refreshToken }
+    );
+
+    guardarSesion(datos);
+}
+
+async function consulta(ruta, metodo = "GET", datos = null) {
+
+    try {
+        return await api(ruta, metodo, datos);
+    } catch (error) {
+
+        if (
+            refreshToken &&
+            /JWT expired|invalid JWT|token is expired/i
+                .test(error.message)
+        ) {
+            await renovarSesion();
+            return api(ruta, metodo, datos);
+        }
+
+        throw error;
+    }
+}
+
+$("formLogin").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    try {
+
+        mensaje("Iniciando sesión...");
+
+        const datos = await api(
+            "/auth/v1/token?grant_type=password",
+            "POST",
+            {
+                email: $("correo").value.trim(),
+                password: $("password").value
+            }
+        );
+
+        guardarSesion(datos);
+
+        await iniciarSistema();
+
+    } catch (error) {
+        mensaje(error.message);
+    }
+
+});
+
+async function iniciarSistema() {
+
+    const perfiles = await consulta(
+        "/rest/v1/perfiles?select=nombre,rol&id=eq." +
+        encodeURIComponent(usuario.id)
+    );
+
+    if (!perfiles.length) {
+        throw new Error("Usuario sin perfil registrado");
+    }
+
+    rol = perfiles[0].rol;
+
+    $("usuarioActual").textContent =
+        (perfiles[0].nombre || usuario.email) +
+        " | " + rol;
+
+    $("login").classList.add("hidden");
+    $("sistema").classList.remove("hidden");
+
+    $("formProducto").classList.toggle(
+        "hidden",
+        rol !== "admin"
+    );
+
+    await cargarProductos();
+
+    mostrar("inventario");
+
+    mensaje("Sesión iniciada");
+}
+
+async function cerrarSesion() {
+
+    try {
+        await api("/auth/v1/logout", "POST");
+    } catch {}
+
+    accessToken = null;
+    refreshToken = null;
+    usuario = null;
+    rol = null;
+
+    sessionStorage.removeItem("puesto_sesion");
+
+    $("sistema").classList.add("hidden");
+    $("login").classList.remove("hidden");
+
+    mensaje("Sesión cerrada");
+}
+
+function mostrar(pagina) {
+
+    ["inventario", "ventas", "reportes"].forEach(id => {
+
+        $(id).classList.toggle(
+            "hidden",
+            id !== pagina
+        );
+
+    });
+
+    if (pagina === "reportes") {
+        cargarReportes();
+    }
+}
+
+async function cargarProductos() {
+
+    try {
+
+        productos = await consulta(
+            "/rest/v1/productos" +
+            "?select=id,tipo,talla,precio,existencias" +
+            "&order=tipo.asc,talla.asc"
+        );
+
+        const tabla = $("tablaProductos");
+
+        tabla.replaceChildren();
+
+        productos.forEach(p => {
+
+            const fila = document.createElement("tr");
+
+            [
+                p.tipo,
+                p.talla,
+                dinero(p.precio),
+                p.existencias
+            ].forEach(valor => {
+
+                const celda = document.createElement("td");
+                celda.textContent = valor;
+                fila.appendChild(celda);
+
+            });
+
+            const acciones = document.createElement("td");
+
+            if (rol === "admin") {
+
+                const boton = document.createElement("button");
+
+                boton.textContent = "Editar";
+
+                boton.onclick = () => editarProducto(p);
+
+                acciones.appendChild(boton);
+            }
+
+            fila.appendChild(acciones);
+            tabla.appendChild(fila);
+
+        });
+
+        const selector = $("productoVenta");
+
+        selector.replaceChildren();
+
+        productos
+            .filter(p => p.existencias > 0)
+            .forEach(p => {
+
+                const opcion = document.createElement("option");
+
+                opcion.value = p.id;
+
+                opcion.textContent =
+                    p.tipo + " / " +
+                    p.talla + " - " +
+                    dinero(p.precio) +
+                    " (" + p.existencias + ")";
+
+                selector.appendChild(opcion);
+
+            });
+
+        $("stockTotal").textContent =
+            productos.reduce(
+                (total, p) => total + p.existencias,
+                0
+            );
+
+        actualizarCarrito();
+
+    } catch (error) {
+        mensaje(error.message);
+    }
+}
+
+$("formProducto").addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    if (rol !== "admin") return;
+
+    const tipo = $("tipo").value.trim();
+    const talla = $("talla").value.trim();
+    const precio = Number($("precio").value);
+    const existencias = Number($("existencias").value);
+
+    if (
+        !tipo ||
+        !talla ||
+        !Number.isFinite(precio) ||
+        precio <= 0 ||
+        !Number.isSafeInteger(existencias) ||
+        existencias < 0
+    ) {
+        mensaje("Datos inválidos");
+        return;
+    }
+
+    try {
+
+        await consulta(
+            "/rest/v1/productos",
+            "POST",
+            { tipo, talla, precio, existencias }
+        );
+
+        $("formProducto").reset();
+
+        await cargarProductos();
+
+        mensaje("Prenda agregada");
+
+    } catch (error) {
+        mensaje(error.message);
+    }
+
+});
+
+async function editarProducto(p) {
+
+    if (rol !== "admin") return;
+
+    const nuevoPrecio = prompt(
+        "Precio de venta",
+        p.precio
+    );
+
+    if (nuevoPrecio === null) return;
+
+    const nuevasExistencias = prompt(
+        "Existencias",
+        p.existencias
+    );
+
+    if (nuevasExistencias === null) return;
+
+    const precio = Number(nuevoPrecio);
+    const existencias = Number(nuevasExistencias);
+
+    if (
+        !Number.isFinite(precio) ||
+        precio <= 0 ||
+        !Number.isSafeInteger(existencias) ||
+        existencias < 0
+    ) {
+        mensaje("Datos inválidos");
+        return;
+    }
+
+    try {
+
+        await consulta(
+            "/rest/v1/productos?id=eq." + p.id,
+            "PATCH",
+            { precio, existencias }
+        );
+
+        await cargarProductos();
+
+        mensaje("Producto actualizado");
+
+    } catch (error) {
+        mensaje(error.message);
+    }
+}
+
+$("formCarrito").addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    const id = Number($("productoVenta").value);
+    const cantidad = Number($("cantidadVenta").value);
+
+    const producto = productos.find(p => p.id === id);
+
+    if (
+        !producto ||
+        !Number.isSafeInteger(cantidad) ||
+        cantidad < 1
+    ) {
+        mensaje("Cantidad inválida");
+        return;
+    }
+
+    const existente = carrito.find(p => p.id === id);
+
+    const cantidadActual = existente
+        ? existente.cantidad
+        : 0;
+
+    if (
+        cantidadActual + cantidad >
+        producto.existencias
+    ) {
+        mensaje("Existencias insuficientes");
+        return;
+    }
+
+    if (existente) {
+        existente.cantidad += cantidad;
+    } else {
+        carrito.push({ id, cantidad });
+    }
+
+    actualizarCarrito();
+
+    mensaje("Prenda agregada a la venta");
+});
+
+function actualizarCarrito() {
+
+    const tabla = $("tablaCarrito");
+
+    tabla.replaceChildren();
+
+    let total = 0;
+
+    carrito.forEach(item => {
+
+        const producto = productos.find(
+            p => p.id === item.id
+        );
+
+        if (!producto) return;
+
+        const subtotal =
+            Number(producto.precio) * item.cantidad;
+
+        total += subtotal;
+
+        const fila = document.createElement("tr");
+
+        [
+            producto.tipo + " / " + producto.talla,
+            item.cantidad,
+            dinero(subtotal)
+        ].forEach(valor => {
+
+            const celda = document.createElement("td");
+            celda.textContent = valor;
+            fila.appendChild(celda);
+
+        });
+
+        const acciones = document.createElement("td");
+
+        const boton = document.createElement("button");
+
+        boton.textContent = "Quitar";
+
+        boton.onclick = () => {
+
+            carrito = carrito.filter(
+                p => p.id !== item.id
+            );
+
+            actualizarCarrito();
+        };
+
+        acciones.appendChild(boton);
+        fila.appendChild(acciones);
+
+        tabla.appendChild(fila);
+
+    });
+
+    $("totalVenta").textContent = dinero(total);
+}
+
+async function registrarVenta() {
+
+    if (!carrito.length) {
+        mensaje("Agrega prendas a la venta");
+        return;
+    }
+
+    const boton = $("btnConfirmar");
+
+    boton.disabled = true;
+
+    try {
+
+        const items = carrito.map(p => ({
+            producto_id: p.id,
+            cantidad: p.cantidad
+        }));
+
+        const ventaId = await consulta(
+            "/rest/v1/rpc/registrar_venta",
+            "POST",
+            { p_productos: items }
+        );
+
+        carrito = [];
+
+        await cargarProductos();
+
+        mensaje("Venta registrada: " + ventaId);
+
+        mostrar("reportes");
+
+    } catch (error) {
+
+        mensaje(error.message);
+
+    } finally {
+
+        boton.disabled = false;
+
+    }
+}
+
+async function cargarReportes() {
+
+    try {
+
+        await cargarProductos();
+
+        const ventas = await consulta(
+            "/rest/v1/ventas" +
+            "?select=id,fecha,vendedor_id,total" +
+            "&order=fecha.desc&limit=1000"
+        );
+
+        const detalles = await consulta(
+            "/rest/v1/detalle_ventas" +
+            "?select=venta_id,producto_id,cantidad" +
+            "&limit=10000"
+        );
+
+        const hoy = new Date().toDateString();
+
+        const ventasHoy = ventas.filter(v =>
+            new Date(v.fecha).toDateString() === hoy
+        );
+
+        const ingresos = ventasHoy.reduce(
+            (total, v) => total + Number(v.total),
+            0
+        );
+
+        const idsHoy = new Set(
+            ventasHoy.map(v => v.id)
+        );
+
+        const piezas = detalles
+            .filter(d => idsHoy.has(d.venta_id))
+            .reduce(
+                (total, d) => total + d.cantidad,
+                0
+            );
+
+        $("ingresos").textContent = dinero(ingresos);
+        $("numeroVentas").textContent = ventasHoy.length;
+        $("prendasVendidas").textContent = piezas;
+
+        const tabla = $("tablaReportes");
+
+        tabla.replaceChildren();
+
+        ventas.forEach(v => {
+
+            const fila = document.createElement("tr");
+
+            const prendas = detalles
+                .filter(d => d.venta_id === v.id)
+                .map(d => {
+
+                    const p = productos.find(
+                        x => x.id === d.producto_id
+                    );
+
+                    return (
+                        p
+                            ? p.tipo + " " + p.talla
+                            : "Producto " + d.producto_id
+                    ) + " x" + d.cantidad;
+
+                })
+                .join(", ");
+
+            [
+                new Date(v.fecha).toLocaleString("es-MX"),
+                v.vendedor_id,
+                prendas,
+                dinero(v.total)
+            ].forEach(valor => {
+
+                const celda = document.createElement("td");
+
+                celda.textContent = valor;
+
+                fila.appendChild(celda);
+
+            });
+
+            tabla.appendChild(fila);
+
+        });
+
+    } catch (error) {
+        mensaje(error.message);
+    }
+}
+
+async function recuperarSesion() {
+
+    try {
+
+        const guardado = JSON.parse(
+            sessionStorage.getItem("puesto_sesion")
+        );
+
+        if (!guardado) return;
+
+        accessToken = guardado.accessToken;
+        refreshToken = guardado.refreshToken;
+        usuario = guardado.usuario;
+
+        try {
+            await iniciarSistema();
+        } catch {
+            await renovarSesion();
+            await iniciarSistema();
+        }
+
+    } catch {
+        accessToken = null;
+        refreshToken = null;
+        usuario = null;
+
+        sessionStorage.removeItem("puesto_sesion");
+
+        $("login").classList.remove("hidden");
+        $("sistema").classList.add("hidden");
+    }
+}
+
+recuperarSesion();
+
+</script>
+
+</body>
+</html>
